@@ -9,7 +9,7 @@ declare(strict_types=1);
  * various SURBL servers and applies scoring to identify spam.
  * 
  * @version 1.1.0
- * @since PHP 8.3
+ * @since PHP 8.1
  * @license GPL
  */
 class surbl extends BMPlugin 
@@ -23,13 +23,6 @@ class surbl extends BMPlugin
 	private const ADMIN_PAGE4 = 'page4';
 
 	/**
-	 * PHP 8.3: Readonly properties for immutable values
-	 */
-	private readonly string $pluginName;
-	private readonly string $pluginVersion;
-	private readonly string $pluginAuthor;
-
-	/**
 	 * Plugin constructor
 	 * 
 	 * Initializes all plugin properties and configurations.
@@ -38,14 +31,13 @@ class surbl extends BMPlugin
 	 */
 	public function __construct()
 	{
-		// PHP 8.3: Initialize readonly properties
 		$this->pluginName 			= 'SURBL';
 		$this->pluginVersion 		= '1.1.0';
 		$this->pluginAuthor 		= 'Peter Michalk';
 
 		$this->name					= $this->pluginName;
 		$this->version				= $this->pluginVersion;
-		$this->designedfor			= '7.3.0';
+		$this->designedfor			= '7.4.2';
 		$this->type					= BMPLUGIN_DEFAULT;
 
 		$this->author				= $this->pluginAuthor;
@@ -153,7 +145,7 @@ class surbl extends BMPlugin
 	 * 
 	 * @return bool True on successful installation, false on errors
 	 */
-	public function Install(): bool
+	public function Install()
 	{
 		PutLog('Plugin "'. $this->name .' - '. $this->version .'" was successfully installed.', PRIO_PLUGIN, __FILE__, __LINE__);
 		return true;
@@ -168,7 +160,7 @@ class surbl extends BMPlugin
 	 * 
 	 * @return bool True on successful uninstallation, false on errors
 	 */
-	public function Uninstall(): bool
+	public function Uninstall()
 	{
 		PutLog('Plugin "'. $this->name .' - '. $this->version .'" was successfully uninstalled.', PRIO_PLUGIN, __FILE__, __LINE__);
 		return true;
@@ -199,7 +191,12 @@ class surbl extends BMPlugin
 			$this->_setPref("surbl_calls", 	0);
 		}
 
-		$surbl_bl 		= str_replace(':', "\n", $this->_getPref("surbl_surbl"));
+		if($this->_getPref("surbl_surbl") !== FALSE) {
+			$surbl_bl 		= str_replace(':', "\n", $this->_getPref("surbl_surbl"));
+		}
+		else {
+			$surbl_bl 		= $this->_getPref("surbl_surbl");
+		}
 		$tpl->assign('surbl_aktiv', 		$this->_getPref("surbl_aktiv"));
 		$tpl->assign('surbl_bl',			$surbl_bl);
 		$tpl->assign('surbl_required',		$this->_getPref("surbl_required"));
@@ -224,7 +221,12 @@ class surbl extends BMPlugin
 			$this->_setPref("surbl_list",		$surbl);
 		}
 
-		$surbl_list 		= str_replace(':', "\n", $this->_getPref("surbl_list"));
+		if($this->_getPref("surbl_list") !== FALSE) {
+			$surbl_list 		= str_replace(':', "\n", $this->_getPref("surbl_list"));
+		}
+		else {
+			$surbl_list 		= $this->_getPref("surbl_list");
+		}
 		$tpl->assign('surbl_list',			$surbl_list);
 
 	}
@@ -247,7 +249,12 @@ class surbl extends BMPlugin
 			$this->_setPref("surbl_bl",		$surbl);
 		}
 
-		$surbl_bl 		= str_replace(':', "\n", $this->_getPref("surbl_bl"));
+		if($this->_getPref("surbl_bl") !== FALSE) {
+			$surbl_bl 		= str_replace(':', "\n", $this->_getPref("surbl_bl"));
+		}
+		else {
+			$surbl_bl 		= $this->_getPref("surbl_bl");
+		}
 		$tpl->assign('surbl_bl',			$surbl_bl);
 
 	}
@@ -269,8 +276,12 @@ class surbl extends BMPlugin
 
 			$this->_setPref("surbl_wl",		$surbl);
 		}
-
-		$surbl_wl 		= str_replace(':', "\n", $this->_getPref("surbl_wl"));
+		if($this->_getPref("surbl_wl") !== FALSE) {
+			$surbl_wl 		= str_replace(':', "\n", $this->_getPref("surbl_wl"));
+		}
+		else {
+			$surbl_wl 		= $this->_getPref("surbl_wl");
+		}
 		$tpl->assign('surbl_wl',			$surbl_wl);
 
 	}
