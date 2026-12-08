@@ -2,25 +2,23 @@
 /*
  * Plugin gatewayswitch
  */
-define('PLUGIN_GATEWAYSWITCH_TOKEN',		'');
+if(!defined('PLUGIN_GATEWAYSWITCH_TOKEN')) define('PLUGIN_GATEWAYSWITCH_TOKEN',		'');
 class gatewayswitch extends BMPlugin 
 {
 	/*
 	* Eigenschaften des Plugins
 	*/
-	function gatewayswitch()
+	public function __construct()
 	{
 		$this->name					= 'POP3-Gateway Switch';
-		$this->version				= '1.6.0';
-		$this->designedfor			= '7.3.0';
+		$this->version				= '1.6.5';
+		$this->designedfor			= '7.4.2';
 		$this->type					= BMPLUGIN_DEFAULT;
 
-		$this->author				= 'dotaachen';
-		$this->mail					= 'b1g@dotaachen.net';
-		$this->web 					= 'http://b1g.dotaachen.net';	
+		$this->author				= 'b1gMail Project, Peter Michalk';	
 
-		$this->update_url			= 'http://my.b1gmail.com/update_service/';
-		$this->website				= 'http://my.b1gmail.com/details/28/';
+		$this->update_url			= 'https://service.b1gmail.org/plugin_updates/';
+		$this->website				= 'https://www.b1gmail.eu';
 
 		$this->admin_pages			= true;
 		$this->admin_page_title		= 'POP3-Gateway Switch';
@@ -30,7 +28,7 @@ class gatewayswitch extends BMPlugin
 	/*
 	*  Link  und Tabs im Adminbereich 
 	*/
-	function AdminHandler()
+	public function AdminHandler()
 	{
 		global $tpl, $lang_admin;
 
@@ -85,66 +83,94 @@ class gatewayswitch extends BMPlugin
 	/*
 	*  Sprach variablen
 	*/
-	function OnReadLang(&$lang_user, &$lang_client, &$lang_custom, &$lang_admin, $lang)
+	public function OnReadLang(&$lang_user, &$lang_client, &$lang_custom, &$lang_admin, $lang)
 	{
 		$lang_admin['gatewayswitch_name']					= "POP3-Gateway Switch";
-		$lang_admin['gatewayswitch_text']					= "Sie wollen mehr als ein POP3 Gateway abrufen? POP3 Gateway Switch macht dies automatisch f&uuml;r Sie.";
 
-		if (strpos($lang, 'deutsch') !== false) {
+		if(strpos($lang, 'deutsch') === 0) {
+			$lang_admin['gatewayswitch_text']				= 'Sie wollen mehr als ein POP3 Gateway abrufen? POP3 Gateway Switch macht dies automatisch f&uuml;r Sie.';
 			$lang_admin['gatewayswitch_priority_change']	= 'Tragen Sie die den Wert der Priorit&auml;t des neuen Gateways ein.';
 			$lang_admin['gatewayswitch_change']				= 'wechseln';
-			$lang_admin['gatewayswitch_fetch'] 				= 'Nach dem Ausf&uuml;hren landen Sie auf der Seite "Einstellungen &raquo; Wartung &raquo; POP3-Gateway", dies hei&szlig;t nicht, dass der Prozess abgebrochen wurde!</b>';
+			$lang_admin['gatewayswitch_fetch'] 				= 'Nach dem Ausf&uuml;hren landen Sie auf der Seite "Einstellungen &raquo; Wartung &raquo; POP3-Gateway", dies hei&szlig;t nicht, dass der Prozess abgebrochen wurde!';
 			$lang_admin['gatewayswitch_oncron']				= 'Wechseln beim Cronjob zulassen?';
+			$lang_admin['gatewayswitch_oncron_desc']		= 'Der POP3-Gateway wird jedes mal ge&auml;ndert, wenn cron.php im Hauptverzeichnis aufgerufen wird.<br />Diese Funktion kann deaktiviert werden. Dadurch wird der POP3-Gateway nicht mehr regelm&auml;&szlig;ig ge&auml;ndert.';
 			$lang_admin['gatewayswitch_onfilehandler']		= 'Wechseln auf der Seite zulassen?';
+			$lang_admin['gatewayswitch_onfilehandler_desc']	= 'Der POP3-Gateway wird jedes mal ge&auml;ndert, wenn Sie die "index.php?action=gatewayswitch" im Hauptverzeichnis von b1gMail aufrufen.<br />Diese Funktion kann deaktiviert werden. Dadurch kann der POP3-Gateway nicht mehr manuell (ohne Admin Rechte) oder von anderen Scripten ge&auml;ndert werden.';
+			$lang_admin['gatewayswitch_faq_1_title']		= 'Wof&uuml;r ist die Priorit&auml;t und was muss ich dort eintragen?';
+			$lang_admin['gatewayswitch_faq_1_desc']			= 'Der Eintrag f&uuml;r Priorit&auml;t legt die Reihenfolge der Gateways fest.<br />Genau in dieser Reihenfolge werden die Gateways gewechselt.<br /><b>Es ist sehr wichtig, dass die Nummerierung durchgehend und ohne L&uuml;cken erfolgt, da es sonst zu fehlern kommt.</b>';
+			$lang_admin['gatewayswitch_faq_2_title']		= 'Wie rufe ich das Script auf?';
+			$lang_admin['gatewayswitch_faq_2_desc']			= 'Das Script wird jedes mal aufgerufen, wenn cron.php im Hauptverzeichnis aufgerufen wird.<br />Au&szlig;erdem k&ouml;nnen Sie es ausf&uuml;hren indem Sie die "index.php?action=gatewayswitch" im Hauptverzeichnis von b1gMail aufrufen.<br />Sie k&ouml;nnen den Gateway auch manuell unter Gateways &auml;ndern';
+			$lang_admin['gatewayswitch_faq_5_title']		= 'Gateway manuell &auml;ndern';
+			$lang_admin['gatewayswitch_faq_5_desc']			= 'Wenn Sie einen bestimmten Gateway einstellen wollen, k&ouml;nnen Sie dies &uuml;ber den Punkt "Gateway Bearbeiten" unter "Gateways" machen.<br /> Tragen Sie daf&uuml;r einfach die Nummer der Reihenfolge des Gateways ein und starten den Prozess.<br /> Unter "POP3-Gateway" rufen Sie danach die Mails mit dem aktuellem Gateway ab.';
 		} else {
+			$lang_admin['gatewayswitch_text']				= 'Do you want to access more than one POP3 gateway? POP3 Gateway Switch does this automatically for you.';
 			$lang_admin['gatewayswitch_priority_change']	= 'Priority of the new Gateway.';
 			$lang_admin['gatewayswitch_change']				= 'change';
-			$lang_admin['gatewayswitch_fetch'] 				= '';
+			$lang_admin['gatewayswitch_fetch'] 				= 'After running the command, you will be redirected to the “Settings » Maintenance » POP3 Gateway” page; this does not mean that the process was canceled!';
 			$lang_admin['gatewayswitch_oncron']				= 'Allow changing on the Cronjob?';
-			$lang_admin['gatewayswitch_onfilehandler']		= 'Allow changing on the Site?';
+			$lang_admin['gatewayswitch_oncron_desc']		= 'The POP3 gateway is changed every time when cron.php is called in the main directory.<br />This feature can be disabled. As a result, the POP3 gateway will no longer be changed on a regular basis.';
+			$lang_admin['gatewayswitch_onfilehandler']		= 'Allow changing on the site?';
+			$lang_admin['gatewayswitch_onfilehandler_desc']	= 'The POP3 gateway is changed every time you access the “index.php?action=gatewayswitch” in the b1gMail root directory.<br />This feature can be disabled. Once disabled, the POP3 gateway can no longer be changed manually (without admin rights) or by other scripts.';
+			$lang_admin['gatewayswitch_faq_1_title']		= 'What is the “Priority” field and what should I enter there?';
+			$lang_admin['gatewayswitch_faq_1_desc']			= 'The “Priority” entry determines the order of the gateways.<br />The gateways are switched in exactly this order.<br /><b>It is very important that the numbering be continuous and without gaps, as otherwise errors will occur.</b>';
+			$lang_admin['gatewayswitch_faq_2_title']		= 'How do I run the script?';
+			$lang_admin['gatewayswitch_faq_2_desc']			= 'The script is called every time cron.php is called in the root directory.<br />You can also run it by calling “index.php?action=gatewayswitch” in the root directory of b1gMail. <br />You can also change the gateway manually under Gateways.';
+			$lang_admin['gatewayswitch_faq_5_title']		= 'Change Gateway Manually';
+			$lang_admin['gatewayswitch_faq_5_desc']			= 'If you want to configure a specific gateway, you can do so by selecting “Edit Gateway” under “Gateways.”<br /> Simply enter the gateway\'s sequence number and start the process.<br /> Under “POP3 Gateway,” you can then retrieve your emails using the current gateway.';
 		}
 	}
 
 	/*
 	 * installation routine
 	 */	
-	function Install()
+	public function Install()
 	{
-		global $db;
+		global $db, $bm_prefs;
 
-		// adds gateway  and gateway_count to prefs table
-		$db->Query('ALTER TABLE `{pre}prefs` ADD `gateway` INT( 11 ) NOT NULL DEFAULT "1"');
-		$db->Query('ALTER TABLE `{pre}prefs` ADD `gateway_count` INT( 11 ) NOT NULL DEFAULT "1"');
-		// adds gateway_filehandler and gateway_oncron
-		$db->Query('ALTER TABLE `{pre}prefs` ADD `gateway_filehandler` INT( 1 ) NOT NULL DEFAULT "1"');
-		$db->Query('ALTER TABLE `{pre}prefs` ADD `gateway_oncron` INT( 1 ) NOT NULL DEFAULT "1"');
+		// create gateway tables
+		$DatabaseStructure = [
+			'{pre}plugin_gatewayswitch_prefs' => [
+					'fields' => [
+						['gateway', 'int(11)', 'NO','',1],
+						['gateway_count', 'int(11)','NO','',1],
+						['gateway_filehandler', 'tinyint(1)', 'NO','',1],
+						['gateway_oncron', 'tinyint(1)', 'NO','',1]
+					],
+					'indexes' => [],
+			],
+			'{pre}plugin_gatewayswitch' => [
+					'fields' => [
+						['id', 'int(11)', 'NO', '', '', 'AUTO_INCREMENT'],
+						['sort', 'int(11)', 'NO'],
+						['receive_method', "enum('pop3','pipe')", 'NO', '', 'pop3'],
+						['pop3_host', 'varchar(255)', 'NO'],
+						['pop3_port', 'int(6)', 'NO'],
+						['pop3_user', 'varchar(255)', 'NO'],
+						['pop3_pass', 'varchar(255)', 'NO'],
+						['pop3_security', "enum('none','ssl','tls')", 'NO', '', 'tls'],
+						['fetchcount', 'int(11)', 'NO'],
+					],
+					'indexes' => [
+						['id'],
+					],
+				],
+		];
 
-		// create gateway table 
-		$db->Query('CREATE TABLE IF NOT EXISTS `bm60_plugin_gatewayswitch` (
-			`id` int(11) NOT NULL auto_increment,
-			`sort` int(11) NOT NULL,
-			`receive_method` enum(\'pop3\',\'pipe\') NOT NULL default \'pop3\',
-			`pop3_host` varchar(255) NOT NULL,
-			`pop3_port` int(6) NOT NULL,
-			`pop3_user` varchar(255) NOT NULL,
-			`pop3_pass` varchar(255) NOT NULL,
-			`fetchcount` int(11) NOT NULL,
-			PRIMARY KEY  (`id`)) ENGINE=MyISAM AUTO_INCREMENT=1 ;');
-   
-		// Select von prefs  fuer den ersten  gateway
-		$res = $db->Query('SELECT * FROM {pre}prefs LIMIT 1');
-		$db_prefs = $res->FetchArray();
-		$res->Free();
+        SyncDBStruct($DatabaseStructure);
+		if(!isset($bm_prefs['pop3_security'])) $bm_prefs['pop3_security'] = '';
 
 		// Insert in gateway von ersten gateway
-		$db->Query('INSERT INTO {pre}plugin_gatewayswitch(sort, receive_method, pop3_host, pop3_port, pop3_user, pop3_pass, fetchcount) VALUES(?,?,?,?,?,?,?)', 
+		$db->Query('INSERT INTO {pre}plugin_gatewayswitch(sort, receive_method, pop3_host, pop3_port, pop3_user, pop3_pass, pop3_security, fetchcount) VALUES(?,?,?,?,?,?,?,?)', 
 			(int) 1,
-			$db_prefs['receive_method'],
-			$db_prefs['pop3_host'],
-			(int) $db_prefs['pop3_port'],
-			$db_prefs['pop3_user'],
-			$db_prefs['pop3_pass'],
-			(int) $db_prefs['fetchcount']);
+			$bm_prefs['receive_method'],
+			$bm_prefs['pop3_host'],
+			(int) $bm_prefs['pop3_port'],
+			$bm_prefs['pop3_user'],
+			$bm_prefs['pop3_pass'],
+			$bm_prefs['pop3_security'],
+			(int) $bm_prefs['fetchcount']);
+
+		$db->Query('REPLACE INTO {pre}plugin_gatewayswitch_prefs (gateway,gateway_count,gateway_filehandler,gateway_oncron) VALUES (1,1,1,1)');
 
 		PutLog('Plugin "'. $this->name .' - '. $this->version .'" wurde erfolgreich installiert.', PRIO_PLUGIN, __FILE__, __LINE__);
 		return(true);
@@ -153,15 +179,15 @@ class gatewayswitch extends BMPlugin
 	/*
 	 * uninstallation routine
 	 */
-	function Uninstall()
+	public function Uninstall()
 	{
 		global $db;
 
-		$db->Query('ALTER TABLE `{pre}prefs`
+		/*$db->Query('ALTER TABLE `{pre}prefs`
 			DROP `gateway`,
 			DROP `gateway_count`,
 			DROP `gateway_filehandler`,
-			DROP `gateway_oncron`');
+			DROP `gateway_oncron`');*/
 
 		$db->Query('DROP TABLE {pre}plugin_gatewayswitch');
 
@@ -172,15 +198,15 @@ class gatewayswitch extends BMPlugin
 	/*
 	*  Abfragen aller Gateways , loeschen einzelener und switchen
 	*/
-	function _Page1()
+	private function _Page1()
 	{
-		global $tpl, $db;
+		global $tpl, $db, $bm_prefs;
 
 		// delete 
 		if(isset($_REQUEST['do']) && $_REQUEST['do'] == 'delete')
 		{
 			//abfrage von gateway_count
-			$res = $db->Query('SELECT gateway_count FROM {pre}prefs LIMIT 1');
+			$res = $db->Query('SELECT gateway_count FROM {pre}plugin_gatewayswitch_prefs LIMIT 1');
 			$prefs = $res->FetchArray();
 			$res->Free();
 
@@ -208,7 +234,7 @@ class gatewayswitch extends BMPlugin
 			}
 
 			// update des gateway_count  wertes
-			$db->Query('UPDATE {pre}prefs SET gateway_count=? WHERE id=?',
+			$db->Query('UPDATE {pre}plugin_gatewayswitch_prefs SET gateway_count=?',
 				(int) $prefs[gateway_count]-1,
 				(int) 1);	
 		}
@@ -222,13 +248,25 @@ class gatewayswitch extends BMPlugin
 				PutLog("POP3-Gateway Switch: Reihenfolge nicht gültig. Bitte geben sie einen passenden Wert ein.", PRIO_ERROR, "gatewayswitch.plugin.php", 192);
 			}
 		}
-
-		// gateway von prefs abfragen und auf Page1 ausgeben		
-		$res2 = $db->Query('SELECT gateway, pop3_host, receive_method FROM {pre}prefs LIMIT 1');
-		$switch = $res2->FetchArray();
-		$res2->Free();
+		// gateway von prefs abfragen und auf Page1 ausgeben
+		$switch = $bm_prefs;
 
 		$sortBy = isset($_REQUEST['sortBy']) ? $_REQUEST['sortBy'] : 'sort';
+		// Prevent SQL Injection
+		switch ($_REQUEST['sortBy']) {
+			case 'receive_method':
+				$sortBy = 'receive_method';
+				break;
+			case 'pop3_host':
+				$sortBy = 'pop3_host';
+				break;
+			case 'pop3_port':
+				$sortBy = 'pop3_port';
+				break;
+			default:
+				$sortBy = 'sort';
+				break;
+		}
 		$sortOrder = isset($_REQUEST['sortOrder']) ? strtolower($_REQUEST['sortOrder']) : 'asc';
 
 		// gateways abfragen und auf Page1 ausgeben
@@ -242,6 +280,7 @@ class gatewayswitch extends BMPlugin
 				'receive_method'	=> $row['receive_method'],
 				'pop3_host'			=> $row['pop3_host'],
 				'pop3_port'			=> $row['pop3_port'],
+				'pop3_security'		=> $row['pop3_security'],
 				'pop3_user'			=> $row['pop3_user']
 			);
 		}
@@ -250,36 +289,36 @@ class gatewayswitch extends BMPlugin
 		$tpl->assign('sortBy', $sortBy);
 		$tpl->assign('sortOrder', $sortOrder);
 
-		$tpl->assign('switch', $switch);
+		$tpl->assign('switch', $bm_prefs);
 		$tpl->assign('gateways', $gateways);
 	}
 
 	/*
 	*  Eintragen neuer oder bearbeiten altern Gateways
 	*/	
-	function _Page2()
+	private function _Page2()
 	{
 		global $tpl, $db;
 
 		// neuen gateway hinzufuegen
-		if(isset($_REQUEST['do']) && $_REQUEST['do'] == 'save')
+		if(isset($_POST['do']) && $_POST['do'] == 'save')
 		{
-			$res = $db->Query('INSERT INTO {pre}plugin_gatewayswitch(sort, receive_method, pop3_host, pop3_port, pop3_user, pop3_pass, fetchcount) VALUES(?,?,?,?,?,?,?)', 
+			$res = $db->Query('INSERT INTO {pre}plugin_gatewayswitch(sort, receive_method, pop3_host, pop3_port, pop3_user, pop3_pass, pop3_security, fetchcount) VALUES(?,?,?,?,?,?,?,?)', 
 				(int) $_REQUEST['sort'],
 				$_REQUEST['receive_method'],
 				$_REQUEST['pop3_host'],
 				(int) $_REQUEST['pop3_port'],
 				$_REQUEST['pop3_user'],
 				$_REQUEST['pop3_pass'],
+				$_REQUEST['pop3_security'],
 				(int) $_REQUEST['fetchcount']);
 			$res->Free();
 
-			$res = $db->Query('SELECT gateway_count FROM {pre}prefs LIMIT 1');
+			$res = $db->Query('SELECT gateway_count FROM {pre}plugin_gatewayswitch_prefs LIMIT 1');
 			$prefs = $res->FetchArray();
 
-			$db->Query('UPDATE {pre}prefs SET gateway_count=? WHERE id=?',
-			(int) $prefs[gateway_count]+1,
-			(int) 1);	
+			$db->Query('UPDATE {pre}plugin_gatewayswitch_prefs SET gateway_count=?',
+			(int) $prefs[gateway_count]+1);	
 			$res->Free();
 
 			header('Location: plugin.page.php?plugin=gatewayswitch&action=page1&sid=' . session_id());
@@ -320,19 +359,18 @@ class gatewayswitch extends BMPlugin
 	/*
 	*  Einstellungen speichern
 	*/
-	function _Page3()
+	private function _Page3()
 	{
 		global $tpl, $db;
 
 		if(isset($_REQUEST['do']) && $_REQUEST['do'] == 'save')
 		{
-			$db->Query('UPDATE {pre}prefs SET gateway_oncron=?,gateway_filehandler=? WHERE id=?',
+			$db->Query('UPDATE {pre}plugin_gatewayswitch_prefs SET gateway_oncron=?,gateway_filehandler=?',
 				(int) isset($_REQUEST['change_oncron']) ? 1 : 0,
-				(int) isset($_REQUEST['change_filehandler']) ? 1 : 0,
-				(int) 1);	
+				(int) isset($_REQUEST['change_filehandler']) ? 1 : 0);	
 		}
 
-		$res = $db->Query('SELECT gateway_oncron, gateway_filehandler FROM {pre}prefs LIMIT 1');
+		$res = $db->Query('SELECT gateway_oncron, gateway_filehandler FROM {pre}plugin_gatewayswitch_prefs LIMIT 1');
 		$gateways = $res->FetchArray();
 		$res->Free();
 
@@ -340,12 +378,12 @@ class gatewayswitch extends BMPlugin
 	}
 
 	// Funktion Switch
-	function _Switch()
+	private function _Switch()
 	{
 		global $tpl, $db, $bm_prefs;
 
 		//gateway und gateway_count abfragen
-		$res = $db->Query('SELECT gateway, gateway_count FROM {pre}prefs WHERE id=1');
+		$res = $db->Query('SELECT gateway, gateway_count FROM {pre}plugin_gatewayswitch_prefs LIMIT 1');
 		$db_prefs = $res->FetchArray();
 
 		// gateway eins hochzaehlen oder auf 1 setzen
@@ -382,25 +420,25 @@ class gatewayswitch extends BMPlugin
 		}
 	
 		// Prefs fuer cron.php aendern
-		$db->Query('UPDATE {pre}prefs SET receive_method=?,pop3_host=?,pop3_port=?,pop3_user=?,pop3_pass=?,fetchcount=?,gateway=? WHERE id=?',
+		$db->Query('UPDATE {pre}prefs SET receive_method=?,pop3_host=?,pop3_port=?,pop3_user=?,pop3_pass=?,pop3_security=?,fetchcount=?,gateway=? where id=1',
 			$receive_method,
 			$db_gateway['pop3_host'],
 			(int) $db_gateway['pop3_port'],
 			$db_gateway['pop3_user'],
 			$db_gateway['pop3_pass'],
+			$db_gateway['pop3_security']);
+		$db->Query('UPDATE {pre}plugin_gatewayswitch_prefs SET fetchcount=?,gateway=?',
 			(int) $db_gateway['fetchcount'],
-			(int) $gateway,
-			(int) 1);
+			(int) $gateway);
 	}	
 
 	// Funktion Switch mit Paramtern
-	function _SwitchParam($sortnum)
+	private function _SwitchParam($sortnum)
 	{
 		global $db;
 
 		//gateway_count abfragen
-		$res = $db->Query('SELECT gateway_count FROM {pre}prefs WHERE id=?',
-			(int) 1);
+		$res = $db->Query('SELECT gateway_count FROM {pre}plugin_gatewayswitch_prefs LIMIT 1');
 		$db_prefs = $res->FetchArray();
 		
 		if($sortnum <= $db_prefs[gateway_count]) {
@@ -425,15 +463,19 @@ class gatewayswitch extends BMPlugin
 				}
 			
 				// Prefs fuer cron.php aendern
-				$db->Query('UPDATE {pre}prefs SET receive_method=?,pop3_host=?,pop3_port=?,pop3_user=?,pop3_pass=?,fetchcount=?,gateway=? WHERE id=?',
+				$db->Query('UPDATE {pre}prefs SET receive_method=?,pop3_host=?,pop3_port=?,pop3_user=?,pop3_pass=?,pop3_security=? WHERE id=?',
 					$receive_method,
 					$db_gateway['pop3_host'],
 					(int) $db_gateway['pop3_port'],
 					$db_gateway['pop3_user'],
 					$db_gateway['pop3_pass'],
-					(int) $db_gateway['fetchcount'],
-					(int) $db_gateway['sort'],
+					$db_gateway['pop3_security'],
 					(int) 1);
+				$db->Query('UPDATE {pre}plugin_gatewayswitch_prefs SET fetchcount=?,gateway=?',
+					(int) $db_gateway['fetchcount'],
+					(int) $db_gateway['sort']);
+				// Read new Configuration
+				//ReadConfig();
 			}
 		} else {
 			PutLog("POP3-Gateway Switch: Reihenfolge nicht gültig. Bitte geben sie einen passenden Wert ein.", PRIO_ERROR, __FILE__, __LINE__);
@@ -443,11 +485,11 @@ class gatewayswitch extends BMPlugin
 	/*
 	*  Gateway Switch
 	*/
-	function OnCron()
+	public function OnCron()
 	{
 		global $db;
 
-		$res = $db->Query('SELECT gateway_oncron FROM {pre}prefs LIMIT 1');
+		$res = $db->Query('SELECT gateway_oncron FROM {pre}plugin_gatewayswitch_prefs LIMIT 1');
 		$db_prefs = $res->FetchArray();
 		$res->Free();
 
@@ -457,7 +499,7 @@ class gatewayswitch extends BMPlugin
 		}
 	}
 
-	function FileHandler($file, $action)
+	public function FileHandler($file, $action)
 	{
 		global $db;
 
@@ -465,7 +507,7 @@ class gatewayswitch extends BMPlugin
 		{
 			if((isset($_REQUEST['token']) AND $_REQUEST['token'] == PLUGIN_GATEWAYSWITCH_TOKEN) OR (PLUGIN_GATEWAYSWITCH_TOKEN == ""))
 			{
-				$res = $db->Query('SELECT gateway_filehandler FROM {pre}prefs LIMIT 1');
+				$res = $db->Query('SELECT gateway_filehandler FROM {pre}plugin_gatewayswitch_prefs LIMIT 1');
 				$db_prefs = $res->FetchArray();
 				$res->Free();
 	

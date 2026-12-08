@@ -23,6 +23,7 @@
 			<th width="250"><a href="javascript:updateSort('receive_method');">{lng p="recvmethod"} {if $sortBy=='receive_method'}<img src="{$tpldir}images/sort_{$sortOrder}.png" border="0" alt="" width="7" height="6" align="absmiddle" />{/if}</a></th>
 			<th width="400"><a href="javascript:updateSort('pop3_host');">{lng p="pop3host"} {if $sortBy=='pop3_host'}<img src="{$tpldir}images/sort_{$sortOrder}.png" border="0" alt="" width="7" height="6" align="absmiddle" />{/if}</a></th>
 			<th width="80"><a href="javascript:updateSort('pop3_port');">{lng p="pop3port"} {if $sortBy=='pop3_port'}<img src="{$tpldir}images/sort_{$sortOrder}.png" border="0" alt="" width="7" height="6" align="absmiddle" />{/if}</a></th>
+			<th>{lng p="secure_connection"}</th>
 			<th>{lng p="pop3user"}</th>
 			<th width="80">&nbsp;</th>
 		</tr>
@@ -35,6 +36,7 @@
 				<td align="center"><center>{if $gateway.receive_method!=pipe}{lng p="pop3gateway"}{else}{lng p="pipeetc"}{/if}</center></td>
 				<td align="center">{$gateway.pop3_host}</td>
 				<td align="center">{$gateway.pop3_port}</td>
+				<td align="center">{$gateway.pop3_security}</td>
 				<td align="center">{$gateway.pop3_user}</td>
 				<td><center>
 					<a href="plugin.page.php?plugin=gatewayswitch&action=page2&id={$gateway.id}&sid={$sid}"><img src="./templates/images/edit.png" border="0" alt="{lng p="edit"}" width="16" height="16" /></a>

@@ -66,6 +66,14 @@
 				<td class="td2"><input type="password" name="pop3_pass" value="{$gateway.pop3_pass}" size="36" /></td>
 			</tr>
 			<tr>
+				<td class="td1" width="220">* {lng p="secure_connection"}:</td>
+				<td class="td2"><select name="pop3_security" class="form-select">
+					<option value="none"{if $gateway.pop3_security=='none'} selected="selected"{/if}>{lng p="no_encryption"}</option>
+					<option value="ssl"{if $gateway.pop3_security=='ssl'} selected="selected"{/if}>{lng p="use_ssl"}</option>
+					<option value="tls"{if $gateway.pop3_security=='tls'} selected="selected"{/if}>{lng p="use_tls"}</option>
+				</select></td>
+			</tr>
+			<tr>
 				<td class="td1" width="220">* {lng p="fetchcount"}:</td>
 				<td class="td2"><input type="text" name="fetchcount" value="{$gateway.fetchcount}" size="6" /></td>
 			</tr>
